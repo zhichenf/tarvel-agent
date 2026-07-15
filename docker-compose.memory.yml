@@ -1,0 +1,26 @@
+services:
+  # Redis 服务（短期记忆）
+  redis:
+    image: redis:7-alpine
+    container_name: langchain-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - ./docker_data/redis/data:/data
+    command: redis-server --appendonly yes
+    restart: unless-stopped
+
+  # PostgreSQL 服务（长期记忆 + 向量存储）
+  postgres:
+    image: pgvector/pgvector:pg17
+    container_name: langchain-postgres
+    environment:
+      POSTGRES_USER: langchain
+      POSTGRES_PASSWORD: langchain123
+      POSTGRES_DB: langchain_memory
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./docker_data/postgres/data:/var/lib/postgresql/data
+    restart: unless-stopped
+
